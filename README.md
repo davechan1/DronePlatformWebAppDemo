@@ -1,6 +1,33 @@
 # Harbour Flight — LAN drone dashboard demo
 
-A browser dashboard for the existing **CesiumNonTexturedBlueSea** map and multiple AirSim drones. The frontend uses JavaScript and CesiumJS; the Python backend hosts the entire tileset and broadcasts demo telemetry. Live drones connect through the existing ROS fleet wrapper and a Rosbridge WebSocket. **You do not need C++ or custom WebAssembly for the web app.** Unreal and AirSim remain on the simulator machine. CesiumJS handles browser rendering and any bundled decoding workers.
+**Harbour Flight is a web monitoring platform for drones running in Unreal Engine with AirSim / Cosys-AirSim.** It displays each drone's live GPS position, orientation, velocity and flight metadata on an interactive 3D map of Hong Kong using the **CesiumNonTexturedBlueSea** dataset.
+
+Designed for local-network use, the dashboard supports read-only ROS telemetry through Rosbridge, a built-in simulated fleet, vehicle selection and following, adaptive map detail, and an animated synthetic wind overlay. You can switch between live ROS drones and the demo fleet in the browser.
+
+## Libraries and technologies
+
+| Technology | Role |
+| --- | --- |
+| **CesiumJS** | 3D globe, streamed 3D Tiles, drone visualization and GPU wind rendering. |
+| **JavaScript, HTML and CSS** | Browser interface and modular telemetry/wind code; native WebSocket connections. |
+| **Python, FastAPI, Starlette and Uvicorn** | Backend HTTP APIs, local tile/asset hosting, cached wind fields and demo telemetry WebSockets. |
+| **ROS 2 and Rosbridge** | Connect the AirSim fleet's GPS, odometry and metadata topics to the browser. |
+| **NumPy, SciPy and pyproj** | Wind simulation and processing, NetCDF input/output, interpolation and geographic coordinate/vector transforms. |
+| **Pillow** | Offline preparation of regional imagery and terrain data. |
+
+Unreal Engine and AirSim run on the simulator machine. The web app uses JavaScript and Python; **no custom C++ or WebAssembly is required**. Python dependencies are pinned in [requirements.txt](requirements.txt), and CesiumJS is bundled locally.
+
+## Screenshots
+
+**Drone monitoring:** live ROS fleet positions and orientation over Hong Kong's 3D buildings, with the selected drone's altitude, heading, velocity and attitude.
+
+![Harbour Flight showing four AirSim drones and the selected drone's telemetry over Hong Kong](docs/drone-monitoring.png)
+
+**Regional wind view:** greater Hong Kong terrain with animated synthetic wind trails, wind-layer controls and live drone telemetry.
+
+![Harbour Flight showing the synthetic wind overlay across greater Hong Kong alongside drone telemetry](docs/regional-wind.png)
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -14,10 +41,6 @@ flowchart LR
 ```
 
 The demo starts with **generated telemetry**, so it works without running Unreal. The drone panel switches between **Simulation · demo drones** and **ROS · Rosbridge** without restarting the web server. Live ROS failures are shown as connection/stale errors; they do not silently substitute simulated drones. A legacy direct AirSim RPC adapter remains available separately.
-
-![Dashboard rendering the supplied Hong Kong dataset with simulated flights](docs/demo-preview.jpg)
-
-The preview above uses the actual SMB dataset. The map, vehicle selection, follow mode, search, layer switches and detail control were checked in the browser. This is a working prototype; the AirSim adapter still needs verification against your running simulator.
 
 ## Structure
 
