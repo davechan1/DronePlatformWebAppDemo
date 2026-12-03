@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Greater Hong Kong imagery",
+  "imageUrl": "/background/hong-kong.jpg",
+  "logoUrl": "/background/landsdlogo.jpg",
+  "bounds": [
+    113.72,
+    22.05,
+    114.56,
+    22.67
+  ],
+  "projection": "EPSG:4326",
+  "width": 2447,
+  "height": 1806,
+  "bytes": 1216093,
+  "sha256": "061c693c70a1d13e6af914c14f39d42a9b801ddd87f87bf7877bc4f1b0a75d82",
+  "preparedAtUtc": "2026-12-02T07:28:52.323557+00:00",
+  "source": "Lands Department, HKSAR Government / CSDI Portal",
+  "sourceUrl": "https://portal.csdi.gov.hk/csdi-webpage/apidoc/ImageryMapAPI",
+  "sourceTileUrl": "https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/imagery/WGS84/{z}/{x}/{y}.png",
+  "sourceProjection": "EPSG:3857",
+  "sourceZoom": 12,
+  "sourceTileCount": 88,
+  "termsUrl": "https://portal.csdi.gov.hk/csdi-webpage/doc/TNC",
+  "copyrightUrl": "https://api.portal.hkmapservice.gov.hk/disclaimer",
+  "credits": [
+    "Map from Lands Department",
+    "Aerial Photograph from Lands Department",
+    "Guangdong-Hong Kong-Macao Greater Bay Area Satellite Image 2024 (Satellite Images from Landsat)",
+    "Pan-Pearl River Delta Satellite Image 2016 (Satellite Images from Landsat)",
+    "Globe Satellite Image 2001 (Satellite Images from MODIS)",
+    "HKSAR Government / CSDI Portal; satellite imagery NASA/USGS"
+  ],
+  "reprojection": "Zoom-12 Web Mercator tiles mosaicked and resampled to a north-up EPSG:4326 image over the exact bounds, using 16-row inverse-Mercator mesh strips and bicubic sampling. Prepared imagery is for geographic context, not a terrain elevation model."
+}

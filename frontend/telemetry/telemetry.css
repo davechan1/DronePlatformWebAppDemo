@@ -1,0 +1,132 @@
+.telemetry-settings
+{
+  border-bottom: 1px solid var(--line);
+  padding:       0 0 20px;
+  margin:        0 0 20px;
+}
+.telemetry-settings select,
+.telemetry-settings input
+{
+  width:         100%;
+  min-width:     0;
+  padding:       10px;
+  border:        1px solid #52647780;
+  border-radius: 5px;
+  color:         var(--text, #edf4f7);
+  background:    #0c1b29b8;
+  font:          inherit;
+  font-size:     .78rem;
+}
+.telemetry-settings label
+{
+  display:     block;
+  font-size:   .72rem;
+  color:       var(--muted);
+  margin:      12px 0 7px;
+}
+.telemetry-settings label input
+{
+  margin-top: 7px;
+}
+.telemetry-settings details
+{
+  margin-top: 12px;
+}
+.telemetry-settings summary
+{
+  color:     var(--accent);
+  font-size: .78rem;
+  cursor:    pointer;
+}
+.connection-button
+{
+  width:         100%;
+  padding:       10px;
+  margin-top:    8px;
+  background:    #78e8c615;
+  border:        1px solid var(--accent);
+  border-radius: 5px;
+  color:         var(--accent);
+}
+.telemetry-panel
+{
+  max-height: calc(100% - 215px);
+  overflow-y: auto;
+}
+.telemetry-grid
+{
+  gap:    15px 12px;
+  margin: 18px 0;
+}
+.attitude-readings
+{
+  display:               grid;
+  grid-template-columns: 1fr 1fr;
+  gap:                   12px;
+  border-top:            1px solid var(--line);
+  padding-top:           12px;
+  margin-bottom:         15px;
+  font-size:             .75rem;
+}
+.attitude-readings span,
+.attitude-readings p
+{
+  color: var(--muted);
+}
+.attitude-readings span
+{
+  display:       block;
+  margin-bottom: 6px;
+}
+.attitude-readings strong
+{
+  color:               var(--text, #edf4f7);
+  font-weight:         500;
+  font-variant-numeric: tabular-nums;
+}
+.attitude-readings p
+{
+  grid-column: 1 / -1;
+  margin:      0;
+}
+.attitude-readings p strong
+{
+  display:    block;
+  margin-top: 5px;
+}
+.vehicle-metadata
+{
+  font-size:     .72rem;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+.vehicle-metadata summary
+{
+  cursor: pointer;
+  color:  var(--accent);
+}
+.vehicle-metadata dl
+{
+  display:               grid;
+  grid-template-columns: auto 1fr;
+  gap:                   6px 10px;
+}
+.vehicle-metadata dt
+{
+  color: var(--muted);
+}
+.vehicle-metadata dd
+{
+  margin: 0;
+}
+.drone-card[data-stale="true"]
+{
+  opacity: .65;
+}
+@media (max-width: 520px)
+{
+  .telemetry-panel
+  {
+    max-height: calc(100% - 180px);
+  }
+}

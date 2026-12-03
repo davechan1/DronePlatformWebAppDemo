@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "title": "Hong Kong synthetic wind demo",
+  "source_units": "mph",
+  "source_sha256": "1767165bbee42636e4f14990f5f7cb0df7ba8d53123ac6fa1f08cd37330f3bc6",
+  "crs": "EPSG:2326",
+  "vector_reference": "projected_grid",
+  "vertical_datum": "WGS84 ellipsoid",
+  "terrain_source": "Mapzen/AWS Terrain Tiles, SRTM/GMTED/ETOPO sources; bilinear 250 m HK80 demo sampling.",
+  "terrain_file": "terrain-hong-kong.npz",
+  "terrain_sha256": "5617b01de5541f11c516963ba33f84b5018764c27aeafedfea1dc875c5716f3b",
+  "simulation": {
+    "kind": "synthetic",
+    "model": "Dryden-inspired spatial turbulence",
+    "description": "Seeded frozen gust field with mean wind shear, following regional DEM heights.",
+    "seed": 20261202,
+    "meanSpeed10m": 8.0,
+    "meanWindFromDegrees": 45.0,
+    "temporalMode": "frozen snapshot",
+    "shearExponent": 0.14285714285714285,
+    "turbulenceScale": 1.0,
+    "gridSpacingMetres": [
+      250.0,
+      250.0
+    ],
+    "levelsAglMetres": [
+      0.0,
+      10.0,
+      25.0,
+      50.0,
+      100.0,
+      200.0,
+      400.0,
+      800.0
+    ],
+    "minimumScaleCells": 4.0,
+    "verticalCorrelationMetres": 400.0,
+    "spectrumReference": "https://www.mathworks.com/help/aeroblks/drydenwindturbulencemodelcontinuous.html",
+    "spectrum": "Dryden longitudinal/transverse shape along mean wind; exponential crosswind covariance.",
+    "altitudeParameters": "MIL-F-8785C low-altitude lengths and RMS; parameter height clamped to 6.096..304.8 m.",
+    "resolutionTreatment": "Scale lengths floored at 4 grid cells by default; high frequencies tapered, not a small-eddy model.",
+    "normalization": "Each cropped gust component is zero mean with prescribed layer RMS; not unresolved-energy preserving.",
+    "spatialCoherence": "Shared latent noise across layers with exp(-deltaHeight / verticalCorrelationMetres) correlation.",
+    "boundaryTreatment": "FFT domain padded by six maximum scale lengths on every side, then cropped; no regional wraparound.",
+    "surfaceTreatment": "Zero velocity at the ground layer; power-law mean above ground; turbulence axes are geographic horizontal/up.",
+    "limitations": [
+      "Synthetic visualization, not a forecast or validated flight-dynamics input.",
+      "Terrain only positions the AGL layers; no terrain acceleration, obstacle wake or CFD boundary conditions.",
+      "Not a full 3D Dryden tensor, divergence-free field, or MIL-qualified turbulence model.",
+      "Flow animation moves through one frozen field; no time-varying weather is supplied."
+    ],
+    "layerStatistics": [
+      {
+        "height_agl_m": 0.0,
+        "mean_speed_m_s": 0.0,
+        "physical_scale_m": [
+          43.76586719776538,
+          43.76586719776538,
+          6.096
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "previous_correlation": 1.0
+      },
+      {
+        "height_agl_m": 10.0,
+        "mean_speed_m_s": 8.0,
+        "physical_scale_m": [
+          67.365951224315,
+          67.365951224315,
+          10.0
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          1.407761031999277,
+          1.407761031999277,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.9753099120283326
+      },
+      {
+        "height_agl_m": 25.0,
+        "mean_speed_m_s": 9.118818248380773,
+        "physical_scale_m": [
+          135.51843554872897,
+          135.51843554872897,
+          25.0
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          1.3093876713960748,
+          1.3093876713960748,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.9631944177208218
+      },
+      {
+        "height_agl_m": 50.0,
+        "mean_speed_m_s": 10.067991605134614,
+        "physical_scale_m": [
+          202.28958863483254,
+          202.28958863483254,
+          50.0
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          1.1877270100706008,
+          1.1877270100706008,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.9394130628134758
+      },
+      {
+        "height_agl_m": 100.0,
+        "mean_speed_m_s": 11.115963954985101,
+        "physical_scale_m": [
+          262.7941371659983,
+          262.7941371659983,
+          100.0
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          1.0286177506488772,
+          1.0286177506488772,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.8824969025845955
+      },
+      {
+        "height_agl_m": 200.0,
+        "mean_speed_m_s": 12.273019237075127,
+        "physical_scale_m": [
+          298.1178165276607,
+          298.1178165276607,
+          200.0
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          0.851467552391648,
+          0.851467552391648,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.7788007830714049
+      },
+      {
+        "height_agl_m": 400.0,
+        "mean_speed_m_s": 13.550511840771621,
+        "physical_scale_m": [
+          304.8,
+          304.8,
+          304.8
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          0.7453875316653397,
+          0.7453875316653397,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.6065306597126334
+      },
+      {
+        "height_agl_m": 800.0,
+        "mean_speed_m_s": 14.960978028308775,
+        "physical_scale_m": [
+          304.8,
+          304.8,
+          304.8
+        ],
+        "resolved_scale_m": [
+          1000.0,
+          1000.0,
+          1000.0
+        ],
+        "gust_rms_m_s": [
+          0.7453875316653397,
+          0.7453875316653397,
+          0.7453875316653397
+        ],
+        "previous_correlation": 0.36787944117144233
+      }
+    ]
+  }
+}

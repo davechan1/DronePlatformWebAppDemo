@@ -1,0 +1,56 @@
+# Optional LAN deployment. Edit both absolute paths for your server.
+# Put this file in nginx's conf.d directory after installing nginx.
+# Run the Python backend on 127.0.0.1:8000 when using this proxy.
+server
+{
+  listen      8080;
+  server_name _;
+  root        /srv/cesium-dashboard/frontend;
+
+  include      /etc/nginx/mime.types;
+  default_type application/octet-stream;
+
+  # The trailing slash on both location and alias is required.
+  # A stable local/CIFS mount is preferable to a per-user GVfs mount for nginx.
+  location /tiles/
+  {
+    alias       /srv/tiles/CesiumNonTexturedBlueSea/;
+    autoindex   off;
+    etag        on;
+    expires     1h;
+    add_header  Cache-Control "public, must-revalidate";
+    types
+    {
+      application/json json;
+      model/gltf-binary glb;
+      model/gltf+json   gltf;
+    }
+    # nginx serves ranges and conditional GETs for regular static files.
+    limit_except GET
+    {
+      deny all;
+    }
+  }
+
+  location /api/
+  {
+    proxy_pass       http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+  }
+
+  location /ws/
+  {
+    proxy_pass         http://127.0.0.1:8000;
+    proxy_http_version 1.1;
+    proxy_set_header   Host $host;
+    proxy_set_header   Upgrade $http_upgrade;
+    proxy_set_header   Connection "upgrade";
+    proxy_read_timeout 3600s;
+    proxy_buffering    off;
+  }
+
+  location /
+  {
+    try_files $uri $uri/ =404;
+  }
+}

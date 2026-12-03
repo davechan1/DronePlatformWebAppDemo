@@ -1,0 +1,12 @@
+fastapi==0.159.1
+starlette==1.9.0
+uvicorn==0.54.0
+websockets==16.0
+httpx==0.28.1
+pytest==7.4.4
+python-dotenv==1.2.1
+numpy==1.26.4
+scipy==1.11.4
+pyproj==3.6.1
+# Offline regional imagery/terrain preparation; runtime wind serving uses NetCDF.
+Pillow==10.2.0

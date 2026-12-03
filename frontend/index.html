@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1420">
+    <title>Harbour · Flight monitor</title>
+    <link rel="stylesheet" href="/vendor/cesium/Widgets/widgets.css">
+    <link rel="stylesheet" href="/styles.css?v=gps-3">
+    <link rel="stylesheet" href="/telemetry/telemetry.css?v=gps-3">
+    <link rel="stylesheet" href="/wind/wind.css?v=wind-3">
+    <script>window.CESIUM_BASE_URL = "/vendor/cesium/";</script>
+    <script defer src="/vendor/cesium/Cesium.js"></script>
+    <script defer src="/app.js?v=orientation-1"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Harbour flight monitor home">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3 33 29 18 23 3 29Z"/><path d="M18 12v11"/></svg>
+        <span>HARBOUR<span class="brand-subtitle">Flight monitor</span></span>
+      </a>
+      <div class="workspace-name"><span class="slash">/</span> Hong Kong <span class="tag">LAN WORKSPACE</span></div>
+      <div class="header-status"><span id="mode-badge" class="mode-badge">DEMO TELEMETRY</span><span id="connection-status" class="connection-status" role="status">Connecting</span></div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Fleet and map controls">
+        <div class="sidebar-heading"><div><p class="eyebrow">OPERATIONS</p><h1>Fleet overview</h1></div><span class="fleet-count" id="fleet-count">0</span></div>
+        <p class="muted introduction" id="mode-description">Simulated flights over your actual 3D map.</p>
+        <section class="telemetry-settings" aria-label="Drone connection">
+          <label class="quality-label" for="telemetry-source">Drone source</label>
+          <select id="telemetry-source" disabled><option value="demo">Simulation · demo drones</option><option value="rosbridge">ROS · Rosbridge</option></select>
+          <details id="rosbridge-options" hidden>
+            <summary>Connection settings</summary>
+            <form id="rosbridge-settings">
+              <label for="rosbridge-url">Rosbridge WebSocket URL</label>
+              <input id="rosbridge-url" type="url" placeholder="ws://ROS-HOST:9090" required>
+              <label for="ros-gps-topic">GPS topic template</label>
+              <input id="ros-gps-topic" type="text" value="/fleet/{vehicle}/gps/fix" required>
+              <p class="settings-note">Use {vehicle} for each drone name. Message type: sensor_msgs/NavSatFix.</p>
+              <p class="settings-note">Map positions use the latitude, longitude and altitude published by AirSim GPS.</p>
+              <label for="ros-orientation-frame">Orientation frame</label>
+              <select id="ros-orientation-frame"><option value="cesium-unreal">Cesium Unreal (ESU)</option><option value="enu">Geographic ENU (already aligned)</option></select>
+              <p class="settings-note">Use Geographic ENU when the publisher already aligns attitude to geographic east/north/up.</p>
+              <button id="rosbridge-connect" class="connection-button" type="submit">Connect Rosbridge</button>
+            </form>
+          </details>
+        </section>
+        <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="drone-search" type="search" placeholder="Find a drone" aria-label="Find a drone"></label>
+        <div class="section-label"><span>VEHICLES</span><span id="fleet-state">Waiting for data</span></div>
+        <div id="drone-list" class="drone-list"><p class="empty-state">Connecting to the telemetry service…</p></div>
+
+        <section class="map-settings" aria-labelledby="map-settings-title">
+          <div class="section-label"><h2 id="map-settings-title">MAP LAYERS</h2><span>3D TILES</span></div>
+          <label class="layer-row"><span><strong>Hong Kong 3D</strong><small>Non-textured · blue sea</small></span><input id="map-toggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+          <label class="layer-row"><span><strong>Aerial background</strong><small id="background-description">Loading local imagery…</small></span><input id="background-toggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+          <label class="layer-row"><span><strong>Flight trails</strong><small>Recent flight history</small></span><input id="trails-toggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+          <label class="layer-row"><span><strong>Flat faces</strong><small>Crisp walls and terrain facets</small></span><input id="flat-faces-toggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+          <label class="quality-label" for="quality-select">Map detail</label>
+          <select id="quality-select"><option value="overview">Ultra light · overview only</option><option value="96">Light · adaptive detail</option><option value="48">Balanced</option><option value="16">Detailed · more memory</option></select>
+          <p id="detail-description" class="settings-note">Simple silhouettes for fast loading. Choose an adaptive mode for finer geometry.</p>
+        </section>
+        <section class="map-settings wind-settings" aria-labelledby="wind-settings-title">
+          <div class="section-label"><h2 id="wind-settings-title">WIND FIELD</h2><span id="wind-kind">MODEL</span></div>
+          <p id="wind-source" class="wind-source">Local wind model</p>
+          <p id="wind-model" class="wind-model" hidden></p>
+          <label class="layer-row"><span><strong>Animated wind</strong><small>Terrain-following horizontal flow</small></span><input id="wind-toggle" type="checkbox" checked><span class="switch" aria-hidden="true"></span></label>
+          <p id="wind-status" class="wind-status" role="status">Waiting for map…</p>
+          <div class="wind-mobile-legend" aria-label="Wind speed in metres per second"><div class="wind-colorbar" aria-hidden="true"></div><div class="wind-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25+ m/s</span></div></div>
+          <label class="quality-label" for="wind-height">Height above model ground</label>
+          <select id="wind-height" disabled><option value="100">100 m AGL</option></select>
+          <label class="wind-slider-label" for="wind-density">Trail density <output id="wind-density-value" for="wind-density">100%</output></label>
+          <input id="wind-density" type="range" min="0.35" max="2" step="0.05" value="1">
+          <label class="wind-slider-label" for="wind-opacity">Opacity <output id="wind-opacity-value" for="wind-opacity">80%</output></label>
+          <input id="wind-opacity" type="range" min="0.15" max="1" step="0.05" value="0.8">
+          <label class="wind-slider-label" for="wind-speed">Animation speed <output id="wind-speed-value" for="wind-speed">4×</output></label>
+          <input id="wind-speed" type="range" min="1" max="10" step="1" value="4">
+          <div class="wind-actions"><button id="wind-pause" type="button" aria-pressed="false" disabled>Pause animation</button><button id="wind-retry" type="button" hidden>Retry wind</button></div>
+          <div class="wind-actions wind-fit-action"><button id="wind-fit" type="button" disabled>Fit wind area</button></div>
+          <p id="wind-reference" class="wind-reference">Steady model field. Animation speed changes playback only; the legend and readings use physical m/s.</p>
+          <p id="wind-terrain" class="wind-reference wind-terrain" hidden></p>
+        </section>
+        <div class="sidebar-footer"><span class="server-icon" aria-hidden="true">▤</span><div><strong>Local tile server</strong><span id="dataset-size">Checking dataset…</span></div></div>
+      </aside>
+
+      <section class="map-stage" aria-label="Interactive 3D flight map">
+        <div id="cesium-map"></div>
+        <div class="map-topline">
+          <div class="location-chip"><span class="location-symbol" aria-hidden="true">⌖</span><div><strong id="view-name">Victoria Harbour</strong><span id="camera-coordinates">Hong Kong SAR · 3D view</span></div></div>
+          <div class="view-buttons"><button id="home-view" type="button" title="Return to Victoria Harbour">Harbour view</button><button id="region-view" type="button" title="Show the greater Hong Kong background" disabled>Hong Kong</button><button id="fleet-view" type="button" title="Show all connected drones">Fit fleet</button></div>
+        </div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <section id="wind-summary" class="wind-summary" aria-label="Wind speed legend" hidden>
+          <div class="wind-summary-heading"><strong>WIND SPEED · m/s</strong><span id="wind-summary-state">LOADING</span></div>
+          <span id="wind-summary-height" class="wind-summary-height">100 m AGL</span>
+          <span id="wind-summary-model" class="wind-summary-model">MODEL FIELD</span>
+          <div class="wind-colorbar" aria-hidden="true"></div>
+          <div class="wind-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25+</span></div>
+          <p id="wind-sample" class="wind-sample">Preparing wind field…</p>
+        </section>
+
+        <section class="telemetry-panel" aria-labelledby="selected-name">
+          <div class="panel-heading"><span class="eyebrow">SELECTED VEHICLE</span><span id="selected-status" class="pill">Waiting</span></div>
+          <h2 id="selected-name">Select a drone</h2>
+          <p id="selected-id" class="muted">Live telemetry will appear here</p>
+          <div class="telemetry-grid">
+            <div><span>Altitude <small id="selected-altitude-reference">ellipsoid</small></span><strong id="selected-altitude">—</strong><small>m</small></div>
+            <div><span id="selected-speed-label">Ground speed</span><strong id="selected-speed">—</strong><small>m/s</small></div>
+            <div><span>Heading</span><strong id="selected-heading">—</strong><small>°</small></div>
+            <div><span id="selected-age-label">Update age</span><strong id="selected-age">—</strong><small>s</small></div>
+          </div>
+          <div class="attitude-readings" aria-label="Drone orientation and velocity">
+            <div><span>Roll</span><strong id="selected-roll">—</strong><small>°</small></div>
+            <div><span>Pitch ↑</span><strong id="selected-pitch">—</strong><small>°</small></div>
+            <p>Velocity E / N / Up <strong id="selected-velocity">—</strong></p>
+            <p id="selected-relative-row" hidden>Relative height <strong id="selected-relative">—</strong></p>
+          </div>
+          <div class="position-row"><span>LAT / LON</span><code id="selected-position">—</code></div>
+          <details id="vehicle-metadata" class="vehicle-metadata" hidden><summary>ROS metadata</summary><dl id="selected-metadata"></dl></details>
+          <button id="follow-button" class="primary-button" type="button" disabled>Follow drone</button>
+        </section>
+
+        <div class="map-bottomline">
+          <section class="stream-panel" aria-label="Map streaming statistics"><div class="stream-heading"><span id="tile-indicator" class="status-dot"></span><strong id="tile-status">Preparing map</strong><span id="fps">— FPS</span></div><div class="stream-values"><span><strong id="tiles-resident">0</strong> tiles loaded</span><span><strong id="gpu-memory">0</strong> MB tile memory</span><span><strong id="tile-pending">0</strong> pending</span></div></section>
+          <div class="map-help">Drag to pan <span>·</span> Scroll to zoom <span>·</span> Right-drag to tilt</div>
+        </div>
+        <div class="attribution">
+          <a class="landsd-credit" href="https://api.portal.hkmapservice.gov.hk/disclaimer" target="_blank" rel="noopener noreferrer" aria-label="Lands Department imagery copyright and disclaimer"><img src="/background/landsdlogo.jpg" width="32" height="32" alt="Lands Department"></a>
+          <span>3D map: Lands Department / Open3Dhk · Sea mask: CSDI<br>Imagery © HKSAR Government / Lands Department · <a href="https://portal.csdi.gov.hk/" target="_blank" rel="noopener noreferrer">CSDI Portal</a> · <a href="/background/README.txt" target="_blank" rel="noopener noreferrer">Image credits</a></span>
+        </div>
+      </section>
+    </main>
+    <noscript>This flight monitor requires JavaScript and a browser with WebGL support.</noscript>
+  </body>
+</html>

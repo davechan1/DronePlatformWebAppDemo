@@ -1,0 +1,1 @@
+"""LAN drone dashboard backend."""
